@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tanav Card Game</title>
+	<style>
+		body{
+				font-family: Arial, sans-serif;
+				text-align: center;
+				color: blue;
+				background: #f0f0f0;
+		}
+		h2{
+			margin-top: 20px;
+		}
+		#Game{
+			display: grid;
+			grid-template-columns: repeat(4, 80px);
+			gap: 12px;
+			justify-content: center;
+			margin-top: 25px;
+		}
+		.card{
+			width: 80px;
+			height: 80px;
+			background: #444;
+			color: transparent;
+			font-size: 32px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+			border-radius: 8px;
+			user-select: none;
+
+		}
+		.card.open{
+			background: #ffffff;
+			color: #000;
+		}
+		.card.matched{
+			background: #e18ea0;
+			color: #fff;
+			cursor: default;
+		}
+		button{
+			margin-top: 15px;
+			padding: 8px 18px;
+			font-size: 16px;
+			cursor: pointer;
+			border: none;
+			border-radius: 15px;
+			background: #8ea0e1;
+			color: white;
+		}
+	</style>	
+</head>
+<body>
+	<h2>Tanav's Memory Card Game </h2>
+	<p>
+		Click Two cards to find matching Pairs
+	</p>
+	<div>Time:<span id="time"> 0</span> seconds</div>
+	<div>scores:<span id="scores"> 0  </span></div>
+	<div id="Game"></div>
+	<button id="startBtn" >
+		Start Game
+	</button>
+
+	<audio id="flipSound" src="sound/flip.mp3" preload="auto"></audio>
+	<audio id="matchedSound" src="sound/matched.mp3" preload="auto"></audio>
+	<audio id="winSound" src="sound/win.mp3" preload="auto"></audio>
+	<audio id="wrongSound" src="sound/wrong.mp3" preload="auto"></audio>
+	<script>
+
+		const letters=["A","B","C","D","E","F","A","B","C","D","E","F"];
+		const Game=document.getElementById('Game');
+		const startBtn=document.getElementById('startBtn');
+		const timeDisplay=document.getElementById('time');
+		const scoreDisplay=document.getElementById('scores');
+		const flipSound=document.getElementById('flipSound');
+		const matchedSound=document.getElementById('matchedSound');
+		const winSound=document.getElementById('winSound');
+		const wrongSound=document.getElementById('wrongSound');
+
+		function playSound(sound){
+			sound.currentTime=0;
+			sound.play();
+		}
+		
+
+		let firstCard=null;
+		let secondCard=null;
+		let lockBoard=false;
+		let time=0;
+		let timer=null;
+		let matchedcount=0;
+		let score=0;
+
+		startBtn.addEventListener('click',startgame)
+
+		function startgame(){
+
+    Game.innerHTML="";
+    firstCard=null;
+    secondCard=null;
+    lockBoard=false;
+    matchedcount=0;
+    score=0;
+
+    scoreDisplay.textContent=score
+
+    clearInterval(timer);
+	time=0;
+	timeDisplay.textContent=time; 
+
+	timer=setInterval(()=>{
+		time++;
+		timeDisplay.textContent=time;
+	}, 1000);
+
+    letters.sort(()=>0.5-Math.random());
+
+    letters.forEach(letter=>{
+        const card=document.createElement("div");
+        card.className="card";
+        card.dataset.letter=letter;
+
+        card.addEventListener("click", ()=>{
+            if(lockBoard) return;
+            if(card.classList.contains("open")) return;
+
+            card.classList.add("open");
+            card.textContent=letter;
+
+            playSound(flipSound);
+
+            if(!firstCard){
+                firstCard=card;
+            } else {
+                secondCard=card;
+                lockBoard=true;
+
+                if(firstCard.dataset.letter===secondCard.dataset.letter){
+                    firstCard.classList.add("matched");
+                    secondCard.classList.add("matched");
+
+                    playSound(matchedSound);
+
+                    score++;
+                    scoreDisplay.textContent=score;
+
+                    matchedcount +=2;
+
+                    if(matchedcount === letters.length){
+                    	clearInterval(timer);
+                    	setTimeout(()=>{
+                    		playSound(winSound);
+                    		alert("you won in "+ time + " seconds!");
+                    	}, 300)
+                    }
+                    resetTurn();
+                } else {
+                	playSound(wrongSound);
+                    setTimeout(()=>{
+                        firstCard.classList.remove("open");
+                        secondCard.classList.remove("open");
+                        firstCard.textContent="";
+                        secondCard.textContent="";
+                        resetTurn();
+                    },1000);
+                }
+            }
+        });
+        Game.appendChild(card);
+    });
+}
+
+
+			function resetTurn(){
+				firstCard=null;
+				secondCard=null;
+				lockBoard=false;
+			}
+
+			
+	</script>
+</body>
+</html>
